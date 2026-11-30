@@ -16,6 +16,10 @@ from app.services.board_auth import get_user
 ELIGIBLE_PROGRAMMES = {"DCIT"}
 
 
+def _notification_message(listing: Listing) -> str:
+    return f"New job published: {listing.title} at {listing.company}"
+
+
 def subscribe(graduate_id: int) -> dict[str, Any]:
     user = get_user(graduate_id)
     if not user or user["role"] != "graduate":
@@ -102,9 +106,48 @@ def publish_listing(admin_id: int, listing_id: int) -> dict[str, Any]:
             session.add(
                 Notification(
                     user_id=sub.graduate_id,
-                    message=f"New job published: {listing.title} at {listing.company}",
+                    message=_notification_message(listing),
                 )
             )
         session.commit()
         # Calling /notify afterward can notify the same subscribers again.
         return {"ok": True, "notified": True, "count": len(subs)}
+
+
+def notify_subscribers(admin_id: int, listing_id: int) -> dict[str, Any]:
+    admin = get_user(admin_id)
+    if not admin or admin["role"] != "admin":
+        return {"ok": False, "error": "admin only"}
+
+    with Session(engine) as session:
+        listing = session.get(Listing, listing_id)
+        if listing is None:
+            return {"ok": False, "error": "listing not found"}
+        if listing.status != "published":
+            return {"ok": False, "error": "listing not published"}
+
+        message = _notification_message(listing)
+        subscribers = session.exec(select(Subscription)).all()
+        created = 0
+
+        # If two listings share a title and company, the message text is the
+        # same. This implementation therefore treats the message text as the
+        # notification identity, which is a documented limitation.
+        for subscriber in subscribers:
+            existing = session.exec(
+                select(Notification).where(
+                    Notification.user_id == subscriber.graduate_id,
+                    Notification.message == message,
+                )
+            ).first()
+            if existing is None:
+                session.add(
+                    Notification(
+                        user_id=subscriber.graduate_id,
+                        message=message,
+                    )
+                )
+                created += 1
+
+        session.commit()
+        return {"ok": True, "count": created, "notified": True}

@@ -95,7 +95,10 @@ def submit_listing(body: ListingBody) -> dict[str, Any]:
 def publish(listing_id: int, body: ActorBody) -> dict[str, Any]:
     result = listings.publish_listing(body.actor_id, listing_id)
     if not result.get("ok"):
-        raise HTTPException(status_code=400, detail=result.get("error"))
+        raise HTTPException(
+            status_code=_admin_error_status(result.get("error")),
+            detail=result.get("error"),
+        )
     return result
 
 
@@ -103,7 +106,10 @@ def publish(listing_id: int, body: ActorBody) -> dict[str, Any]:
 def notify(listing_id: int, body: ActorBody) -> dict[str, Any]:
     result = listings.notify_subscribers(body.actor_id, listing_id)
     if not result.get("ok"):
-        raise HTTPException(status_code=400, detail=result.get("error"))
+        raise HTTPException(
+            status_code=_admin_error_status(result.get("error")),
+            detail=result.get("error"),
+        )
     return result
 
 
@@ -134,8 +140,19 @@ def applicants(listing_id: int, actor_id: int) -> dict[str, Any]:
 def export(listing_id: int, actor_id: int) -> dict[str, Any]:
     result = applications.export_applicants(actor_id, listing_id)
     if not result.get("ok"):
-        raise HTTPException(status_code=403, detail=result.get("error"))
+        raise HTTPException(
+            status_code=_admin_error_status(result.get("error")),
+            detail=result.get("error"),
+        )
     return result
+
+
+def _admin_error_status(error: str | None) -> int:
+    if error in {"admin only", "forbidden"}:
+        return 403
+    if error == "listing not found":
+        return 404
+    return 400
 
 
 _STATUS_BY_CODE = {

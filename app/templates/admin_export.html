@@ -1,0 +1,37 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Applicant package · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<a class="auth-back" href="{{ url_for('admin_home_view') }}">Back to admin dashboard</a>
+<h1>Applicant package: {{ listing.title }}</h1>
+<p>{{ listing.company }} · Listing {{ listing.id }}</p>
+
+{% if applicants %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Application</th>
+        <th scope="col">Graduate ID</th>
+        <th scope="col">Status</th>
+        <th scope="col">Cover letter</th>
+        <th scope="col">Resume</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for application in applicants %}
+      <tr>
+        <td>{{ application.id }}</td>
+        <td>{{ application.graduate_id }}</td>
+        <td><span class="status-badge status-{{ application.status }}">{{ application.status }}</span></td>
+        <td>{{ application.cover_letter }}</td>
+        <td>{{ application.resume_text or "No resume text provided." }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="alert alert-light border" role="status">There are no applicant records in this package yet.</p>
+{% endif %}
+{% endblock %}

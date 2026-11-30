@@ -70,6 +70,20 @@ def my_applications(graduate_id: int) -> list[dict[str, Any]]:
         return [row.model_dump() for row in rows]
 
 
+def my_applications_with_listing_titles(graduate_id: int) -> list[dict[str, Any]]:
+    with Session(engine) as session:
+        rows = session.exec(
+            select(Application, Listing.title)
+            .join(Listing, Listing.id == Application.listing_id)
+            .where(Application.graduate_id == graduate_id)
+            .order_by(Application.id)
+        ).all()
+        return [
+            {**application.model_dump(), "listing_title": title}
+            for application, title in rows
+        ]
+
+
 def listing_applicants(viewer_id: int, listing_id: int) -> dict[str, Any]:
     viewer = get_user(viewer_id)
     if not viewer:

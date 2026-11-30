@@ -1,0 +1,58 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Create a listing · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<h1>Create a listing</h1>
+<p>New listings are submitted for administrator review and start as pending.</p>
+
+<form method="post" action="{{ url_for('create_employer_listing_page') }}" class="listing-form">
+  <div class="mb-3">
+    <label class="form-label" for="listing-title">Title</label>
+    <input class="form-control" id="listing-title" name="title" type="text" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="listing-company">Company</label>
+    <input class="form-control" id="listing-company" name="company" type="text" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="listing-description">Description</label>
+    <textarea class="form-control" id="listing-description" name="description" rows="5" required></textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="listing-apply-mode">Apply mode</label>
+    <select class="form-select" id="listing-apply-mode" name="apply_mode" required>
+      <option value="collect">Apply on the platform</option>
+      <option value="external">External application link</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="listing-external-url">External application URL</label>
+    <input class="form-control" id="listing-external-url" name="external_url" type="url">
+    <div class="form-text">Required only for external application listings.</div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="listing-deadline">Deadline</label>
+    <input class="form-control" id="listing-deadline" name="deadline" type="date" required>
+  </div>
+  <button class="btn btn-primary" type="submit">Submit for review</button>
+</form>
+{% endblock %}
+
+{% block subpage_scripts %}
+<script>
+(() => {
+  const applyMode = document.getElementById("listing-apply-mode");
+  const externalUrl = document.getElementById("listing-external-url");
+
+  function updateExternalUrlRequirement() {
+    const isExternal = applyMode.value === "external";
+    externalUrl.required = isExternal;
+    externalUrl.disabled = !isExternal;
+    if (!isExternal) externalUrl.value = "";
+  }
+
+  applyMode.addEventListener("change", updateExternalUrlRequirement);
+  updateExternalUrlRequirement();
+})();
+</script>
+{% endblock %}

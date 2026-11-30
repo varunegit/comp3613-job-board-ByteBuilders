@@ -1,0 +1,27 @@
+{% extends "authenticated-base.html" %}
+{% block title %}My applications · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<h1>My applications</h1>
+<p>Review the current status of each application. Submitted applications cannot be edited or withdrawn.</p>
+
+{% if applications %}
+<div class="application-list">
+  {% for application in applications %}
+  <article class="application-list-card">
+    <h2>{{ application.listing_title }}</h2>
+    <span class="status-badge status-{{ application.status }}">{{ application.status }}</span>
+    <ol class="application-progress" aria-label="Application progress">
+      {% for step in application.progress_steps %}
+      <li class="{% if step.complete %}is-complete{% endif %}{% if step.current %} is-current{% endif %}{% if step.status in ['rejected', 'hired'] %} is-terminal{% endif %}" {% if step.current %}aria-current="step"{% endif %}>
+        {% if step.status in ['rejected', 'hired'] %}or {% endif %}{{ step.status }}
+      </li>
+      {% endfor %}
+    </ol>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="alert alert-light border" role="status">You have not submitted any applications yet.</p>
+{% endif %}
+{% endblock %}

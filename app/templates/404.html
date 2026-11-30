@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found · HireBoard{% endblock %}
+
+{% block content %}
+<main class="error-page">
+  <h1>Page not found</h1>
+  <p>The page you requested could not be found.</p>
+  <a class="btn btn-primary" href="{{ url_for('index_view') }}">Return to HireBoard</a>
+</main>
+{% endblock %}

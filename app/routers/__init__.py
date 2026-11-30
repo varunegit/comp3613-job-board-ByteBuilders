@@ -25,7 +25,13 @@ from . import (
     server_config,
     board,
     lifecycle_demo,
+    graduate_pages,
+    employer_pages,
+    admin_pages,
 )
 
 router.include_router(lifecycle_demo.router)
+router.include_router(graduate_pages.router)
+router.include_router(employer_pages.router)
+router.include_router(admin_pages.router)
 api_router.include_router(board.router)

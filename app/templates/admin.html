@@ -3,11 +3,38 @@
 
 {% block subpage_content %}
 <h1>Admin</h1>
-<p>
-  Review pending listings, publish, and export applicant packages through the API.
-</p>
-<div class="app-actions">
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/api/admin/listings/pending?actor_id={{ user.id }}">Pending listings</a>
-</div>
+<p>Review submitted listings and access applicant packages.</p>
+
+<section class="admin-pending-summary" aria-label="Pending listing summary">
+  <div>
+    <span class="admin-pending-count">{{ pending_count }}</span>
+    <span>pending listing{{ "" if pending_count == 1 else "s" }}</span>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_review_page') }}">Review pending listings</a>
+</section>
+
+<section class="admin-export-list">
+  <h2>Applicant packages</h2>
+  {% if listings %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr><th scope="col">Listing</th><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Package</th></tr>
+      </thead>
+      <tbody>
+        {% for listing in listings %}
+        <tr>
+          <td>{{ listing.title }}</td>
+          <td>{{ listing.company }}</td>
+          <td><span class="status-badge status-{{ listing.status }}">{{ listing.status }}</span></td>
+          <td><a href="{{ url_for('admin_export_page', listing_id=listing.id) }}">View package</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No listings are available for export.</p>
+  {% endif %}
+</section>
 {% endblock %}

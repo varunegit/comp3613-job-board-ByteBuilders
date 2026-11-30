@@ -3,12 +3,29 @@
 
 {% block subpage_content %}
 <h1>Board home</h1>
-<p>
-  Explore the job-board JSON API, then map routes to stakeholder needs.
-  Seeded listings and applications are ready after <code>python manage.py init</code>.
-</p>
+<p>Welcome, {{ user.username }}. Choose a page to continue.</p>
+{% if user.role == "graduate" %}
+<h2>Graduate dashboard</h2>
+<p>Browse current opportunities and track your applications.</p>
 <div class="app-actions">
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/api/jobs">List jobs</a>
+  <a href="{{ url_for('jobs_page') }}">Browse jobs</a>
+  <a class="secondary" href="{{ url_for('my_applications_page') }}">My applications</a>
 </div>
+{% elif user.role == "employer" %}
+<h2>Employer dashboard</h2>
+<p>Create listings and review applicants to your roles.</p>
+<div class="app-actions">
+  <a href="/employer/listings">My listings</a>
+  <a class="secondary" href="/employer/listings/new">Create a listing</a>
+</div>
+{% elif user.role == "admin" %}
+<h2>Administrator dashboard</h2>
+<p>Review submitted listings and manage the job board.</p>
+<div class="app-actions">
+  <a href="{{ url_for('admin_home_view') }}">Admin dashboard</a>
+  <a class="secondary" href="/admin/review">Review listings</a>
+</div>
+{% else %}
+<p>Your account role does not have a dashboard available.</p>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied · HireBoard{% endblock %}
+
+{% block content %}
+<main class="error-page">
+  <h1>Access denied</h1>
+  <p>{{ detail or "You do not have permission to view this page." }}</p>
+  <a class="btn btn-primary" href="{{ url_for('index_view') }}">Return to HireBoard</a>
+</main>
+{% endblock %}

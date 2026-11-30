@@ -1,0 +1,34 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Review listings · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<h1>Review pending listings</h1>
+<p>Publishing a listing makes it visible to eligible graduates and notifies subscribers.</p>
+
+{% if pending_listings %}
+<div class="admin-review-list">
+  {% for listing in pending_listings %}
+  <article class="admin-review-card">
+    <header class="employer-listing-heading">
+      <div>
+        <h2>{{ listing.title }}</h2>
+        <p>{{ listing.company }}</p>
+      </div>
+      <span class="status-badge status-pending">Pending</span>
+    </header>
+    <p>{{ listing.description }}</p>
+    <p>Apply mode: {{ "External" if listing.apply_mode == "external" else "Collect" }}</p>
+    <p class="job-listing-deadline">Deadline: <time datetime="{{ listing.deadline }}">{{ listing.deadline }}</time></p>
+    <div class="app-actions">
+      <form method="post" action="{{ url_for('publish_listing_page', listing_id=listing.id) }}">
+        <button class="btn btn-primary" type="submit">Publish</button>
+      </form>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_export_page', listing_id=listing.id) }}">View applicant package</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="alert alert-light border" role="status">There are no listings waiting for review.</p>
+{% endif %}
+{% endblock %}

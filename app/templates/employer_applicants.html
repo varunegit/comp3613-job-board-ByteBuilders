@@ -1,0 +1,129 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Applicants · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<a class="auth-back" href="{{ url_for('employer_listings_page') }}">Back to my listings</a>
+<h1>Applicants for {{ listing_title }}</h1>
+<div id="action-message" class="alert" role="status" hidden></div>
+
+{% if applicants %}
+<div class="applicant-list">
+  {% for application in applicants %}
+  <article class="application-list-card application-card" data-application-id="{{ application.id }}">
+    <header class="employer-listing-heading">
+      <h2>Application {{ application.id }}</h2>
+      <span class="status-badge status-{{ application.status }}" data-status-badge>{{ application.status }}</span>
+    </header>
+    <section>
+      <h3>Cover letter</h3>
+      <p>{{ application.cover_letter }}</p>
+      <h3>Resume</h3>
+      <p>{{ application.resume_text or "No resume text provided." }}</p>
+    </section>
+    <div class="action-row" data-action-list data-transition-url="{{ url_for('employer_transition_application_page', application_id=application.id) }}">
+      {% for action in application.available_actions %}
+      <form method="post" action="{{ url_for('employer_transition_application_page', application_id=application.id) }}" data-transition-form>
+        <input type="hidden" name="action" value="{{ action.action }}">
+        <button class="btn btn-outline-primary" type="submit">{{ action.label }}</button>
+      </form>
+      {% else %}
+      <span>No further status changes are available.</span>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="alert alert-light border" role="status">There are no applicants for this listing yet.</p>
+{% endif %}
+{% endblock %}
+
+{% block subpage_scripts %}
+<script>
+(() => {
+  const actionMessage = document.getElementById("action-message");
+  const actionLabels = {
+    mark_reviewed: "Mark reviewed",
+    shortlist: "Shortlist",
+    reject: "Reject",
+    hire: "Hire"
+  };
+
+  function showMessage(message, type) {
+    actionMessage.className = `alert alert-${type}`;
+    actionMessage.textContent = message;
+    actionMessage.hidden = false;
+  }
+
+  function renderActions(container, actions) {
+    container.replaceChildren();
+    if (!actions.length) {
+      const note = document.createElement("span");
+      note.textContent = "No further status changes are available.";
+      container.appendChild(note);
+      return;
+    }
+
+    for (const action of actions) {
+      const form = document.createElement("form");
+      form.method = "post";
+      form.action = container.dataset.transitionUrl;
+      form.dataset.transitionForm = "";
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "action";
+      input.value = action.action;
+      const button = document.createElement("button");
+      button.className = "btn btn-outline-primary";
+      button.type = "submit";
+      button.textContent = action.label || actionLabels[action.action];
+      form.append(input, button);
+      container.appendChild(form);
+    }
+  }
+
+  document.addEventListener("submit", async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches("[data-transition-form]")) return;
+    event.preventDefault();
+
+    const card = form.closest(".application-card");
+    const button = form.querySelector("button");
+    button.disabled = true;
+
+    try {
+      const actionUrl = form.getAttribute("action");
+      if (!actionUrl) {
+        showMessage("The status action has no destination. Please reload and retry.", "danger");
+        return;
+      }
+      const response = await fetch(actionUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(new FormData(form))
+      });
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        showMessage("The response could not be read. Please sign in again and retry.", "danger");
+        return;
+      }
+
+      const result = await response.json();
+      if (!response.ok) {
+        showMessage(result.detail || `The status change failed (${response.status}).`, "danger");
+        return;
+      }
+
+      const badge = card.querySelector("[data-status-badge]");
+      badge.textContent = result.application.status;
+      badge.className = `status-badge status-${result.application.status}`;
+      renderActions(card.querySelector("[data-action-list]"), result.actions);
+      showMessage(`Application status updated to ${result.application.status}.`, "success");
+    } catch (error) {
+      showMessage("The status change could not be completed. Please try again.", "danger");
+    } finally {
+      if (form.isConnected) button.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Browse jobs · HireBoard{% endblock %}
+
+{% block subpage_content %}
+<h1>Browse jobs</h1>
+<p>Published opportunities that are still accepting applications.</p>
+
+{% if eligible %}
+<form method="post" action="{{ url_for('subscribe_to_alerts_page') }}" class="mb-4">
+  <button class="btn btn-outline-primary" type="submit">Subscribe to job alerts</button>
+</form>
+{% else %}
+<div class="alert alert-info" role="status">
+  Job applications and job alerts are available to DCIT graduates only.
+</div>
+{% endif %}
+
+{% if jobs %}
+<div class="jobs-list">
+  {% for job in jobs %}
+  <article class="job-listing-card">
+    <h2>{{ job.title }}</h2>
+    <p class="job-listing-company">{{ job.company }}</p>
+    <p>{{ job.description }}</p>
+    <p class="job-listing-deadline">Deadline: <time datetime="{{ job.deadline }}">{{ job.deadline }}</time></p>
+    {% if job.apply_mode == "external" %}
+    <p>Apply mode: External</p>
+    {% if job.external_url %}
+    <a class="btn btn-primary" href="{{ job.external_url }}" target="_blank" rel="noopener noreferrer">Apply on the company site</a>
+    {% endif %}
+    {% else %}
+    <p>Apply mode: Collect</p>
+    {% if eligible %}
+    <form method="post" action="{{ url_for('submit_application_page') }}" class="job-apply-form">
+      <input type="hidden" name="listing_id" value="{{ job.id }}">
+      <div class="mb-3">
+        <label class="form-label" for="cover-letter-{{ job.id }}">Cover letter</label>
+        <textarea class="form-control" id="cover-letter-{{ job.id }}" name="cover_letter" rows="3" required></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="resume-text-{{ job.id }}">Resume text (optional)</label>
+        <textarea class="form-control" id="resume-text-{{ job.id }}" name="resume_text" rows="3"></textarea>
+      </div>
+      <button class="btn btn-primary" type="submit">Apply</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="alert alert-light border" role="status">There are no published jobs currently.</p>
+{% endif %}
+{% endblock %}

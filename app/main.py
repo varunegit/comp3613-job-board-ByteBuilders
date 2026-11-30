@@ -73,6 +73,31 @@ async def unauthorized_redirect_handler(request: Request, exc: Exception):
     )
 
 
+@app.exception_handler(status.HTTP_403_FORBIDDEN)
+async def forbidden_handler(request: Request, exc: Exception):
+    if request.url.path.startswith("/api"):
+        detail = getattr(exc, "detail", "forbidden")
+        return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": detail})
+    return templates.TemplateResponse(
+        request=request,
+        name="403.html",
+        context={"detail": getattr(exc, "detail", None)},
+        status_code=status.HTTP_403_FORBIDDEN,
+    )
+
+
+@app.exception_handler(status.HTTP_404_NOT_FOUND)
+async def not_found_handler(request: Request, exc: Exception):
+    if request.url.path.startswith("/api"):
+        detail = getattr(exc, "detail", "not found")
+        return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"detail": detail})
+    return templates.TemplateResponse(
+        request=request,
+        name="404.html",
+        status_code=status.HTTP_404_NOT_FOUND,
+    )
+
+
 if __name__ == "__main__":
     uvicorn.run(
         "app.main:app",

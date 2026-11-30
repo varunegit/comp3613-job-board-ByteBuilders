@@ -5,8 +5,18 @@
   <header class="app-topbar">
     <a class="brand-wordmark" href="{{ url_for('index_view') }}">HireBoard</a>
     <nav class="app-topnav" aria-label="App">
+      {% if user.role == "graduate" %}
+      <a class="{{ 'is-active' if request.url.path == '/app' }}" href="{{ url_for('user_home_view') }}">Home</a>
+      <a class="{{ 'is-active' if request.url.path.startswith('/jobs') }}" href="{{ url_for('jobs_page') }}">Jobs</a>
+      <a class="{{ 'is-active' if request.url.path.startswith('/my-applications') }}" href="{{ url_for('my_applications_page') }}">My applications</a>
+      {% elif user.role == "employer" %}
       <a class="{{ 'is-active' if request.url.path.startswith('/app') }}" href="{{ url_for('user_home_view') }}">Home</a>
-      <a href="/docs">API docs</a>
+      <a class="{{ 'is-active' if request.url.path.startswith('/employer/listings') }}" href="/employer/listings">My listings</a>
+      <a href="/employer/listings/new">New listing</a>
+      {% elif user.role == "admin" %}
+      <a class="{{ 'is-active' if request.url.path.startswith('/admin') }}" href="{{ url_for('admin_home_view') }}">Home</a>
+      <a href="/admin/review">Review listings</a>
+      {% endif %}
       <a href="/lifecycle">Lifecycle demo</a>
       <a href="{{ url_for('logout') }}">Sign out</a>
       <span>{{ user.username }}</span>

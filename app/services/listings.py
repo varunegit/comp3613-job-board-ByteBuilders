@@ -56,6 +56,22 @@ def list_pending_for_admin() -> list[dict[str, Any]]:
         return [r.model_dump() for r in rows]
 
 
+def list_all_listings_for_admin() -> list[dict[str, Any]]:
+    with Session(engine) as session:
+        rows = session.exec(select(Listing).order_by(Listing.id)).all()
+        return [row.model_dump() for row in rows]
+
+
+def list_employer_listings(employer_id: int) -> list[dict[str, Any]]:
+    with Session(engine) as session:
+        rows = session.exec(
+            select(Listing)
+            .where(Listing.employer_id == employer_id)
+            .order_by(Listing.id)
+        ).all()
+        return [row.model_dump() for row in rows]
+
+
 def submit_listing(
     employer_id: int,
     title: str,
